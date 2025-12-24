@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>凱凱的專業八字排盤系統</title>
+    <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #c0392b;
+            --bg-color: #f4f6f7;
+            --card-bg: #ffffff;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        /* 輸入區塊 */
+        .input-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            padding: 8px 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            height: 40px;
+        }
+
+        button:hover {
+            background-color: #a93226;
+        }
+
+        /* 四柱顯示區 */
+        .bazi-chart {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .pillar-card {
+            border: 1px solid #eee;
+            padding: 10px;
+            background: #fff;
+        }
+
+        .pillar-title {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            display: inline-block;
+        }
+
+        .gan {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .zhi {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .cang-gan {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .info-bar {
+            text-align: center;
+            margin-bottom: 20px;
+            background: #e8f6f3;
+            padding: 10px;
+            border-radius: 4px;
+            color: #16a085;
+            font-weight: bold;
+        }
+
+        /* 大運區塊 */
+        .dayun-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .dayun-scroll {
+            display: flex;
+            gap: 10px;
+            padding-bottom: 10px;
+        }
+
+        .dayun-item {
+            min-width: 60px;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dayun-item:hover, .dayun-item.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .dayun-age { font-size: 0.8em; opacity: 0.8; }
+        .dayun-gz { font-size: 1.2em; font-weight: bold; margin: 5px 0; }
+
+        /* 流年與流月區塊 (Grid) */
+        .details-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+        }
+
+        .list-item {
+            border: 1px solid #eee;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .list-item:hover, .list-item.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .item-year { font-size: 0.8em; }
+        .item-gz { font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .details-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>八字命理排盤系統</h1>
+    
+    <div class="input-section">
+        <div class="form-group">
+            <label>出生日期 (陽曆)</label>
+            <input type="date" id="birthDate">
+        </div>
+        <div class="form-group">
+            <label>出生時間</label>
+            <input type="time" id="birthTime" value="12:00">
+        </div>
+        <div class="form-group">
+            <label>性別</label>
+            <select id="gender">
+                <option value="1">男</option>
+                <option value="0">女</option>
+            </select>
+        </div>
+        <button onclick="calculateBazi()">開始排盤</button>
+    </div>
+
+    <div id="resultArea" style="display:none;">
+        
+        <div class="info-bar" id="basicInfo"></div>
+
+        <div class="bazi-chart">
+            <div class="pillar-card">
+                <div class="pillar-title">年柱</div>
+                <div class="gan" id="yearGan"></div>
+                <div class="zhi" id="yearZhi"></div>
+                <div class="cang-gan" id="yearCang"></div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-title">月柱</div>
+                <div class="gan" id="monthGan"></div>
+                <div class="zhi" id="monthZhi"></div>
+                <div class="cang-gan" id="monthCang"></div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-title">日柱</div>
+                <div class="gan" id="dayGan"></div>
+                <div class="zhi" id="dayZhi"></div>
+                <div class="cang-gan" id="dayCang"></div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-title">時柱</div>
+                <div class="gan" id="hourGan"></div>
+                <div class="zhi" id="hourZhi"></div>
+                <div class="cang-gan" id="hourCang"></div>
+            </div>
+        </div>
+
+        <h3>大運 (點擊查看流年)</h3>
+        <div class="dayun-section">
+            <div class="dayun-scroll" id="dayunList"></div>
+        </div>
+
+        <div class="details-container">
+            <div class="detail-box">
+                <h3 id="liunianTitle">流年</h3>
+                <div class="list-grid" id="liunianList">
+                    <p style="text-align:center; width:100%; color:#999;">請先選擇大運</p>
+                </div>
+            </div>
+            <div class="detail-box">
+                <h3 id="liuyueTitle">流月</h3>
+                <div class="list-grid" id="liuyueList">
+                    <p style="text-align:center; width:100%; color:#999;">請先選擇流年</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 初始化日期輸入框為今天
+    document.getElementById('birthDate').valueAsDate = new Date();
+
+    let currentBaZi = null;
+    let currentDaYunList = [];
+
+    function calculateBazi() {
+        const dateStr = document.getElementById('birthDate').value;
+        const timeStr = document.getElementById('birthTime').value;
+        const gender = parseInt(document.getElementById('gender').value);
+
+        if (!dateStr || !timeStr) {
+            alert("請完整輸入日期與時間");
+            return;
+        }
+
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const [hour, minute] = timeStr.split(':').map(Number);
+
+        // 1. 使用 Solar 創建陽曆物件
+        const solar = Solar.fromYmdHms(year, month, day, hour, minute, 0);
+        
+        // 2. 轉為農曆 (Lunar) 以獲取八字
+        const lunar = solar.getLunar();
+        const bazi = lunar.getEightChar();
+        currentBaZi = bazi;
+
+        // 3. 顯示基本信息
+        const genderText = gender === 1 ? "乾造 (男)" : "坤造 (女)";
+        document.getElementById('basicInfo').innerText = 
+            `出生：${year}年${month}月${day}日 ${hour}:${minute} (${genderText}) | 農曆：${lunar.toString()}`;
+
+        // 4. 渲染四柱
+        renderPillar('year', bazi.getYearGan(), bazi.getYearZhi(), bazi.getYearZhiHideGan());
+        renderPillar('month', bazi.getMonthGan(), bazi.getMonthZhi(), bazi.getMonthZhiHideGan());
+        renderPillar('day', bazi.getDayGan(), bazi.getDayZhi(), bazi.getDayZhiHideGan());
+        renderPillar('hour', bazi.getTimeGan(), bazi.getTimeZhi(), bazi.getTimeZhiHideGan());
+
+        // 5. 計算並渲染大運
+        // getYun 參數: 性別(1男0女), 起運方式(1:按年起運, 預設即可)
+        const yun = bazi.getYun(gender);
+        
+        // 獲取起運歲數資訊
+        const startAge = yun.getStartYear();
+        const startMonth = yun.getStartMonth();
+        
+        // 獲取大運列表 (取10步大運)
+        currentDaYunList = yun.getDaYun();
+        renderDaYun(currentDaYunList);
+
+        document.getElementById('resultArea').style.display = 'block';
+        
+        // 預設選中第一步大運
+        if(currentDaYunList.length > 0) {
+            selectDaYun(0);
+        }
+    }
+
+    function renderPillar(idPrefix, gan, zhi, cangGanArray) {
+        document.getElementById(idPrefix + 'Gan').innerText = gan;
+        document.getElementById(idPrefix + 'Zhi').innerText = zhi;
+        document.getElementById(idPrefix + 'Cang').innerText = cangGanArray.join(' ');
+    }
+
+    function renderDaYun(daYunList) {
+        const container = document.getElementById('dayunList');
+        container.innerHTML = '';
+
+        daYunList.forEach((dy, index) => {
+            // 只顯示有起運之後的大運 (有些庫會回傳起運前的童限，這裡 lunar.js getDaYun 預設回傳 10 步大運)
+            // 起運年 = dy.getStartYear()
+            const div = document.createElement('div');
+            div.className = 'dayun-item';
+            div.id = `dayun-${index}`;
+            div.onclick = () => selectDaYun(index);
+            
+            div.innerHTML = `
+                <div class="dayun-age">${dy.getStartAge()}歲</div>
+                <div class="dayun-gz">${dy.getGanZhi()}</div>
+                <div class="dayun-age">${dy.getStartYear()}年</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function selectDaYun(index) {
+        // UI Highlight
+        document.querySelectorAll('.dayun-item').forEach(el => el.classList.remove('active'));
+        const activeEl = document.getElementById(`dayun-${index}`);
+        if(activeEl) activeEl.classList.add('active');
+
+        // 獲取該大運的流年 (10年)
+        const daYun = currentDaYunList[index];
+        const liuNianList = daYun.getLiuNian();
+        
+        renderLiuNian(liuNianList);
+    }
+
+    function renderLiuNian(liuNianList) {
+        const container = document.getElementById('liunianList');
+        container.innerHTML = '';
+        document.getElementById('liunianTitle').innerText = `流年 (${liuNianList[0].getYear()} - ${liuNianList[9].getYear()})`;
+        
+        // 清空流月
+        document.getElementById('liuyueList').innerHTML = '<p style="text-align:center; width:100%; color:#999;">請點擊左側流年</p>';
+
+        liuNianList.forEach((ln, idx) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.id = `liunian-${idx}`;
+            div.onclick = () => selectLiuNian(ln, idx);
+            
+            div.innerHTML = `
+                <div class="item-year">${ln.getYear()}</div>
+                <div class="item-gz">${ln.getGanZhi()}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function selectLiuNian(liuNianObj, idx) {
+        // UI Highlight
+        document.querySelectorAll('#liunianList .list-item').forEach(el => el.classList.remove('active'));
+        document.getElementById(`liunian-${idx}`).classList.add('active');
+
+        // 渲染流月
+        const container = document.getElementById('liuyueList');
+        container.innerHTML = '';
+        document.getElementById('liuyueTitle').innerText = `${liuNianObj.getYear()} (${liuNianObj.getGanZhi()}) 流月`;
+
+        const liuYueList = liuNianObj.getLiuYue();
+        
+        liuYueList.forEach(ly => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+                <div class="item-year">${ly.getMonthInChinese()}月</div>
+                <div class="item-gz">${ly.getGanZhi()}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
